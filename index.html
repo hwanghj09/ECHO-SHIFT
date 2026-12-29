@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#110b27" />
+    <meta
+      name="description"
+      content="빛을 모으고 시간을 되감아 과거의 나와 함께 싸워라. 픽셀 액션 게임 에코 시프트"
+    />
+    <title>ECHO SHIFT · 에코 시프트</title>
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-scene="menu">
+    <div id="backdrop" aria-hidden="true">
+      <img id="cover" src="./assets/sunset.png" alt="" fetchpriority="high" />
+      <canvas id="sky"></canvas>
+    </div>
+    <img id="night" src="./assets/night.png" alt="" hidden />
+    <canvas id="arena" aria-label="옥상 전투"></canvas>
+    <div id="scan" aria-hidden="true"></div>
+    <main id="menu">
+      <h1 aria-label="ECHO SHIFT"><canvas id="logo" width="160" height="78"></canvas></h1>
+      <div class="subtitle"><i></i><span>에코 시프트</span><i></i></div>
+      <div class="menu-actions">
+        <button class="action primary" id="start"><i data-icon="play"></i>게임 시작</button>
+        <button class="action" id="help"><i data-icon="pad"></i>게임 방법</button>
+      </div>
+    </main>
+    <div id="best"><i data-icon="cup"></i><span>최고 기록</span><strong id="record">000000</strong></div>
+    <div id="tools">
+      <button class="square" aria-label="소리 끄기" id="sound"><i data-icon="volume"></i></button>
+      <button class="square" aria-label="전체 화면" id="fullscreen"><i data-icon="fullscreen"></i></button>
+      <button class="square" aria-label="일시 정지" id="pause"><i data-icon="pause"></i></button>
+    </div>
+    <div id="hud">
+      <div id="health"></div>
+      <div id="energy"><div id="fill"></div></div>
+      <div id="skill"><i data-icon="echo"></i><span id="charge">SHIFT</span></div>
+      <div id="stageText"></div>
+      <div id="points"></div>
+      <div id="bossLife"><div></div></div>
+      <div id="combo"></div>
+    </div>
+    <div id="controls">
+      <div>
+        <button data-key="left" aria-label="왼쪽"><i data-icon="left"></i></button>
+        <button data-key="right" aria-label="오른쪽"><i data-icon="right"></i></button>
+      </div>
+      <div>
+        <button data-key="echo" aria-label="시간 되감기"><i data-icon="echo"></i></button>
+        <button data-key="jump" aria-label="점프"><i data-icon="up"></i></button>
+        <button data-key="attack" aria-label="검 공격"><i data-icon="blade"></i></button>
+      </div>
+    </div>
+    <div id="tips">
+      <span><kbd>A</kbd><kbd>D</kbd> 이동</span><span><kbd>SPACE</kbd> 2단 점프</span
+      ><span><kbd>J</kbd> 길게 눌러 연속 공격</span><span><kbd>SHIFT</kbd> 되감기</span>
+    </div>
+    <div id="overlay" hidden>
+      <section class="panel" id="manual" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+        <button class="close" data-close aria-label="닫기"><i data-icon="close"></i></button>
+        <h2 id="guideTitle">게임 방법</h2>
+        <p class="intro">세 번의 습격을 버티고 마지막 보스를 처치하세요.</p>
+        <div class="how">
+          <div>
+            <i data-icon="right"></i><b>이동</b
+            ><span class="keys"><kbd>A</kbd> <kbd>D</kbd> 또는 <kbd>←</kbd> <kbd>→</kbd></span
+            ><span class="touch">좌우 화살표</span>
+          </div>
+          <div>
+            <i data-icon="up"></i><b>점프</b><span class="keys"><kbd>Space</kbd> 두 번까지</span
+            ><span class="touch">위 화살표 두 번까지</span>
+          </div>
+          <div>
+            <i data-icon="blade"></i><b>공격</b><span class="keys"><kbd>J</kbd> 길게 눌러 연속 공격</span
+            ><span class="touch">검을 길게 눌러 연속 공격</span>
+          </div>
+          <div>
+            <i data-icon="echo"></i><b>되감기</b><span class="keys"><kbd>Shift</kbd> 게이지가 찼을 때</span
+            ><span class="touch">게이지가 차면 되감기</span>
+          </div>
+        </div>
+        <p>검은 가까운 적을 자동으로 조준합니다. 적의 탄환이 닿기 직전에 검을 휘두르면 튕겨낼 수 있어요.</p>
+        <p>
+          <em>에코 시프트</em>를 쓰면 최대 4초 전 위치로 돌아가 체력을 하나 회복합니다. 잔상이 지난 공격을
+          반복하는 동안 함께 싸우세요.
+        </p>
+        <button class="action primary" data-close>확인</button>
+      </section>
+      <section
+        class="panel compact"
+        id="paused"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pauseTitle"
+        hidden
+      >
+        <h2 id="pauseTitle">일시 정지</h2>
+        <button class="action primary" id="resume"><i data-icon="play"></i>계속하기</button>
+        <button class="action" id="guide"><i data-icon="pad"></i>게임 방법</button>
+        <button class="action" data-quit><i data-icon="home"></i>처음 화면</button>
+      </section>
+      <section class="panel" id="upgrades" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle" hidden>
+        <span class="kicker" id="waveDone"></span>
+        <h2 id="upgradeTitle">능력 강화</h2>
+        <p class="intro">다음 전투에 사용할 능력을 하나 고르세요.</p>
+        <div id="choices"></div>
+      </section>
+      <section
+        class="panel compact"
+        id="end"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resultTitle"
+        hidden
+      >
+        <span class="kicker" id="verdict"></span>
+        <h2 id="resultTitle"></h2>
+        <div id="finalPoints"></div>
+        <p id="resultStats"></p>
+        <button class="action primary" id="again"><i data-icon="retry"></i>다시 도전</button>
+        <button class="action" data-quit><i data-icon="home"></i>처음 화면</button>
+      </section>
+    </div>
+    <div id="curtain"></div>
+    <script src="./art.js"></script>
+    <script src="./audio.js"></script>
+    <script src="./sprites.js"></script>
+    <script src="./roof.js"></script>
+    <script src="./combat.js"></script>
+    <script src="./render.js"></script>
+    <script src="./game.js"></script>
+  </body>
+</html>
